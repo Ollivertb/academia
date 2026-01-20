@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <title>Meu Treino Semanal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        :root {
+            --primary: #2563eb;       /* Azul fitness */
+            --primary-dark: #1d4ed8;
+            --accent: #10b981;        /* Verde sucesso/progresso */
+            --bg: #f9fafb;
+            --card: #ffffff;
+            --text: #111827;
+            --gray: #6b7280;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            text-align: center;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        h1 { font-size: clamp(1.6rem, 5.5vw, 2.1rem); margin-bottom: 4px; }
+        .subtitle { font-size: 1rem; opacity: 0.95; }
+
+        nav.menu {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            padding: 16px 12px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+        nav button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        }
+        nav button:hover, nav button.active {
+            background: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(16,185,129,0.3);
+        }
+
+        main { padding: 16px; max-width: 920px; margin: 0 auto; }
+        .day-section {
+            display: none;
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin: 24px 0;
+        }
+        .day-section.active { display: block; }
+        .day-header {
+            background: var(--primary);
+            color: white;
+            padding: 18px 20px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .exercise-list {
+            list-style: none;
+        }
+        .exercise-item {
+            padding: 18px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            transition: background 0.2s;
+        }
+        .exercise-item:hover { background: #f0f9ff; }
+        .exercise-name {
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            font-size: 1.08rem;
+        }
+        .exercise-meta {
+            min-width: 80px;
+            text-align: center;
+            font-weight: 500;
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        /* Modal de exercício */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.88);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 540px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.55);
+            position: relative;
+        }
+        .modal img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .modal-caption {
+            padding: 18px;
+            background: #f9fafb;
+            font-weight: 600;
+            color: var(--primary-dark);
+            text-align: center;
+            font-size: 1.15rem;
+        }
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            background: rgba(0,0,0,0.55);
+            color: white;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .close-btn:hover { background: rgba(0,0,0,0.85); }
+
+        footer {
+            text-align: center;
+            padding: 32px 16px 48px;
+            color: var(--gray);
+            font-size: 0.92rem;
+        }
+        .tips {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 0 auto 24px;
+            max-width: 600px;
+            box-shadow: var(--shadow);
+        }
+
+        @media (max-width: 600px) {
+            nav { gap: 10px; padding: 12px 8px; }
+            nav button { padding: 10px 18px; font-size: 0.92rem; min-width: 85px; }
+            .exercise-item { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 18px; }
+            .exercise-meta { width: 100%; text-align: left; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1><i class="fas fa-dumbbell"></i> Meu Treino</h1>
+    <p class="subtitle">Toque no exercício para ver a execução correta</p>
+</header>
+
+<nav class="menu">
+    <button data-day="segunda" class="active">Segunda</button>
+    <button data-day="terca">Terça</button>
+    <button data-day="quarta">Quarta</button>
+    <button data-day="quinta">Quinta</button>
+    <button data-day="sexta">Sexta</button>
+</nav>
+
+<main>
+
+    <section id="segunda" class="day-section active">
+        <div class="day-header"><i class="fas fa-chest"></i> Segunda – Peito + Tríceps</div>
+        <ul class="exercise-list">
+            <li class="exercise-item">
+                <span class="exercise-name" data-img="https://i.ytimg.com/vi/EZMYCLKuGow/hqdefault.jpg">1. Supino reto com barra</span>
+                <span class="exercise-meta">3 séries × 8-12</span>
+            </li>
+            <li class="exercise-item">
+                <span class="exercise-name" data-img="https://i.ytimg.com/vi/WP1VLAt8hbM/hqdefault.jpg">2. Supino inclinado halteres</span>
+                <span class="exercise-meta">3 × 10-12</span>
+            </li>
+            <li class="exercise-item">
+                <span class="exercise-name" data-img="https://i.ytimg.com/vi/uDMmccuPVPQ/hqdefault.jpg">3. Fly com halteres</span>
+                <span class="exercise-meta">3 × 8-12</span>
+            </li>
+            <li class="exercise-item">
+                <span class="exercise-name" data-img="https://i.ytimg.com/vi/uzpb0A3M3tg/hqdefault.jpg">4. Crucifixo</span>
+                <span class="exercise-meta">3 × 10-12</span>
+            </li>
+            <li class="exercise-item">
+                <span class="exercise-name" data-img="https://i.ytimg.com/vi/dTqDKC0D6P4/hqdefault.jpg">5. Tríceps pulley</span>
+                <span class="exercise-meta">3 × 12-15</span>
+            </li>
+            <li class="exercise-item">
+                <span class="exercise-name" data-img="https://i.ytimg.com/vi/zznCYBVZOVA/hqdefault.jpg">6. Tríceps barra reta (testa)</span>
+                <span class="exercise-meta">3 × 8-12</span>
+            </li>
+            <li class="exercise-item">
+                <span class="exercise-name" data-img="https://i.ytimg.com/vi/YJ4kGE3eemY/hqdefault.jpg">7. Tríceps com corda</span>
+                <span class="exercise-meta">3 × 12-15</span>
+            </li>
+            <li class="exercise-item">
+                <span class="exercise-name" data-img="https://i.ytimg.com/vi/YJ4kGE3eemY/hqdefault.jpg">8. Tríceps francês halteres</span>
+                <span class="exercise-meta">3 × 10-12</span>
+            </li>
+        </ul>
+    </section>
+
+    <!-- Terça – Costas + Bíceps -->
+    <section id="terca" class="day-section">
+        <div class="day-header"><i class="fas fa-dumbbell"></i> Terça – Costas + Bíceps</div>
+        <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/TfxJMertfsw/hqdefault.jpg">1. Remada curvada com barra</span><span class="exercise-meta">3 × 8-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/pJM_rHhluK8/hqdefault.jpg">2. Puxada alta pegada aberta</span><span class="exercise-meta">3 × 10-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/QyvIEdEHzHc/hqdefault.jpg">3. Puxada baixa pegada fechada</span><span class="exercise-meta">3 × 10-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/Vk6c7CjtM14/hqdefault.jpg">4. Remada com halteres</span><span class="exercise-meta">3 × 8-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/Q8TqfD8E7BU/hqdefault.jpg">5. Bíceps barra reta</span><span class="exercise-meta">3 × 10-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/S1HAcTVQVYE/hqdefault.jpg">6. Bíceps alternado halteres</span><span class="exercise-meta">3 × 12-15</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/0qkQy8V2FC0/hqdefault.jpg">7. Bíceps martelo</span><span class="exercise-meta">3 × 10-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/Q8TqfD8E7BU/hqdefault.jpg">8. Bíceps barra W (EZ)</span><span class="exercise-meta">3 × 12-15</span></li>
+        </ul>
+    </section>
+
+    <!-- Quarta – Pernas (copie o padrão acima para os outros dias) -->
+    <section id="quarta" class="day-section">
+        <div class="day-header"><i class="fas fa-running"></i> Quarta – Pernas</div>
+        <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/zgk71dUUt0Y/hqdefault.jpg">1. Agachamento com barra</span><span class="exercise-meta">3 × 8-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/nY8UsiAqwds/hqdefault.jpg">2. Leg press</span><span class="exercise-meta">3 × 10-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/el3oHblB5DM/hqdefault.jpg">3. Extensão de pernas</span><span class="exercise-meta">3 × 12-15</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/Zss6E3VU6X0/hqdefault.jpg">4. Flexão de pernas (flexora)</span><span class="exercise-meta">3 × 10-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/O6Cmxez6D0k/hqdefault.jpg">5. Agachamento sumô</span><span class="exercise-meta">3 × 8-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/824pMjvGXgc/hqdefault.jpg">6. Panturrilha em pé</span><span class="exercise-meta">3 × 12-15</span></li>
+        </ul>
+    </section>
+
+    <!-- Quinta – Ombro + Abdômen -->
+    <section id="quinta" class="day-section">
+        <div class="day-header"><i class="fas fa-shoulder"></i> Quinta – Ombro + Abdômen</div>
+        <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/EuQAfhXBEvs/hqdefault.jpg">1. Desenvolvimento halteres</span><span class="exercise-meta">3 × 8-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/IwWvZ0rlNXs/hqdefault.jpg">2. Elevação lateral</span><span class="exercise-meta">3 × 10-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/NxSuojHZa8k/hqdefault.jpg">3. Elevação frontal</span><span class="exercise-meta">3 × 12-15</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/5HDkxzxe400/hqdefault.jpg">4. Elevação posterior</span><span class="exercise-meta">3 × 10-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/pcK8jBRfhQg/hqdefault.jpg">5. Prancha</span><span class="exercise-meta">3 × 30-60s</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/BwKjGBytQww/hqdefault.jpg">6. Prancha lateral</span><span class="exercise-meta">3 × 30-60s cada</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/9eeeUjV4r_I/hqdefault.jpg">7. Abdominal reto</span><span class="exercise-meta">3 × 12-15</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/EEpvOQAAtRo/hqdefault.jpg">8. Abdominal oblíquo</span><span class="exercise-meta">3 × 12-15 cada</span></li>
+        </ul>
+    </section>
+
+    <!-- Sexta – Peito + Tríceps -->
+    <section id="sexta" class="day-section">
+        <div class="day-header"><i class="fas fa-chest"></i> Sexta – Peito + Tríceps</div>
+        <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/WwXS2TeFmeg/hqdefault.jpg">1. Supino reto com barra</span><span class="exercise-meta">3 × 8-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/WP1VLAt8hbM/hqdefault.jpg">2. Supino inclinado halteres</span><span class="exercise-meta">3 × 10-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/uDMmccuPVPQ/hqdefault.jpg">3. Fly com halteres</span><span class="exercise-meta">3 × 8-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/uzpb0A3M3tg/hqdefault.jpg">4. Crucifixo</span><span class="exercise-meta">3 × 10-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/dTqDKC0D6P4/hqdefault.jpg">5. Tríceps pulley</span><span class="exercise-meta">3 × 12-15</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/zznCYBVZOVA/hqdefault.jpg">6. Tríceps barra reta</span><span class="exercise-meta">3 × 8-12</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/YJ4kGE3eemY/hqdefault.jpg">7. Tríceps com corda</span><span class="exercise-meta">3 × 12-15</span></li>
+            <li class="exercise-item"><span class="exercise-name" data-img="https://i.ytimg.com/vi/YJ4kGE3eemY/hqdefault.jpg">8. Tríceps francês halteres</span><span class="exercise-meta">3 × 10-12</span></li>
+        </ul>
+    </section>
+
+</main>
+
+<footer>
+    <div class="tips">
+        <strong>Dicas rápidas para o treino:</strong><br>
+        • Foque na técnica lenta e controlada<br>
+        • Respire: expire na força, inspire na descida<br>
+        • Aqueça 5-10 min antes de começar<br>
+        • Anote cargas usadas para progredir
+    </div>
+    <p>Offline • Use na academia • Boa malhação, Ian! 💪</p>
+</footer>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <div class="close-btn">&times;</div>
+        <img id="modalImg" src="" alt="Demonstração do exercício">
+        <div class="modal-caption" id="modalCaption"></div>
+    </div>
+</div>
+
+<script>
+    // Navegação por dia
+    const buttons = document.querySelectorAll('nav button');
+    const sections = document.querySelectorAll('.day-section');
+
+    buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            sections.forEach(sec => sec.classList.remove('active'));
+            document.getElementById(btn.dataset.day).classList.add('active');
+        });
+    });
+
+    // Modal de demonstração
+    const modal = document.getElementById('modal');
+    const modalImg = document.getElementById('modalImg');
+    const modalCaption = document.getElementById('modalCaption');
+    const closeBtn = document.querySelector('.close-btn');
+
+    document.querySelectorAll('.exercise-name').forEach(el => {
+        el.addEventListener('click', () => {
+            modalImg.src = el.dataset.img;
+            modalCaption.textContent = el.textContent.trim();
+            modal.style.display = 'flex';
+        });
+    });
+
+    closeBtn.addEventListener('click', () => modal.style.display = 'none');
+    modal.addEventListener('click', e => {
+        if (e.target === modal) modal.style.display = 'none';
+    });
+</script>
+
+</body>
+</html>
